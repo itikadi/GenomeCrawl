@@ -1,0 +1,64 @@
+---
+title: "Crawling groups against a reference"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Crawling groups against a reference}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9, fig.height = 5)
+```
+
+`genome_crawl_reference()` compares each group with a reference group on
+normalized log-scale expression and reports regional shifts, chromosome-arm
+shifts and per-sample arm scores. Here it runs on simulated values on a VST
+scale: 8 reference samples, 12 "Tumour" samples of which 9 carry a 1q gain
+(+0.8 log2) and 6 a 16q loss (-0.8 log2).
+
+```{r}
+library(genomecrawlPlus)
+set.seed(1)
+len <- c(chr1 = 248.9e6, chr11 = 135.1e6, chr16 = 90.3e6, chr17 = 83.3e6)
+annotation <- do.call(rbind, lapply(names(len), function(ch) {
+  s <- sort(runif(round(len[[ch]] / 4e5), 1e5, len[[ch]] - 2e5))
+  data.frame(chr = ch, start = round(s), end = round(s + 3e4))
+}))
+annotation$gene_id <- sprintf("GENE%04d", seq_len(nrow(annotation)))
+mid <- (annotation$start + annotation$end) / 2
+sample_type <- c(rep("Reference", 8), rep("Tumour", 12))
+expr <- rnorm(nrow(annotation), 8, 2) + matrix(rnorm(nrow(annotation) * 20, 0, 0.25), ncol = 20)
+dimnames(expr) <- list(annotation$gene_id, paste0("S", 1:20))
+q1  <- annotation$chr == "chr1"  & mid > 123.4e6
+q16 <- annotation$chr == "chr16" & mid > 36.8e6
+expr[q1, 9:17]  <- expr[q1, 9:17] + 0.8
+expr[q16, 9:14] <- expr[q16, 9:14] - 0.8
+```
+
+```{r}
+res <- genome_crawl_reference(expr, sample_type, annotation,
+                              reference = "Reference", groups = "Tumour")
+res
+res$arms[, c("arm", "n_genes", "weighted_logFC", "fry_Direction", "fry_FDR")]
+```
+
+The 1q gain and the 16q loss show up as regions and arm shifts.
+Per-sample arm scores show the 1q gain is carried by 9 of the 12 tumours,
+the ones simulated with it:
+
+```{r}
+sc <- arm_scores(res)
+table(sample_type, sc$calls[, "1q"])
+```
+
+```{r}
+pl <- plot_crawl_reference(res, sc, group_colours = c(Tumour = "#2a78d6"))
+pl$tracks$Tumour
+pl$arm_scores
+```
+
+`crawl_sensitivity(res)` reruns the crawl with other window settings, and
+`write_crawl_reference()` writes the tables and figures of the original
+script, including circos views when circlize and ComplexHeatmap are
+installed.
