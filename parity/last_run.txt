@@ -1,0 +1,212 @@
+
+== demo_genomecrawlBasic (genomecrawlBasic) ==
+  OK   genes identical
+  OK   windows identical
+  OK   regions identical
+  OK   same number of plots
+  OK   plot data # 1 (all layers)
+  OK   plot data # 2 (all layers)
+  OK   plot data # 3 (all layers)
+  OK   same set of output files
+  OK   file gene_level_results.tsv
+  OK   file genome_crawl_plots.pdf
+  OK   file significant_regions.tsv
+  OK   file window_results.tsv
+  => PARITY
+
+== csv_genomecrawlBasic (genomecrawlBasic) ==
+  OK   genes identical
+  OK   windows identical
+  OK   regions identical
+  OK   same number of plots
+  OK   plot data # 1 (all layers)
+  OK   plot data # 2 (all layers)
+  OK   plot data # 3 (all layers)
+  OK   same set of output files
+  OK   file gene_level_results.tsv
+  OK   file genome_crawl_plots.pdf
+  OK   file significant_regions.tsv
+  OK   file window_results.tsv
+  => PARITY
+
+== fc_genomecrawlBasic (genomecrawlBasic) ==
+  OK   genes identical
+  OK   windows identical
+  OK   regions identical
+  OK   same number of plots
+  OK   plot data # 1 (all layers)
+  OK   same set of output files
+  OK   file gene_level_results.tsv
+  OK   file genome_crawl_plots.pdf
+  OK   file significant_regions.tsv
+  OK   file window_results.tsv
+  => PARITY
+
+== grid0_genomecrawlBasic (genomecrawlBasic) ==
+  OK   genes identical
+  OK   windows identical
+  OK   regions identical
+  OK   same number of plots
+  OK   plot data # 1 (all layers)
+  OK   plot data # 2 (all layers)
+  OK   plot data # 3 (all layers)
+  OK   same set of output files
+  OK   file gene_level_results.tsv
+  OK   file genome_crawl_plots.pdf
+  OK   file significant_regions.tsv
+  OK   file window_results.tsv
+  => PARITY
+
+== demo_genomecrawlPlus (genomecrawlPlus) ==
+  OK   genes identical
+  OK   windows identical
+  OK   regions identical
+  OK   same number of plots
+  OK   plot data # 1 (all layers)
+  OK   plot data # 2 (all layers)
+  OK   plot data # 3 (all layers)
+  OK   same set of output files
+  OK   file gene_level_results.tsv
+  OK   file genome_crawl_plots.pdf
+  OK   file significant_regions.tsv
+  OK   file window_results.tsv
+  => PARITY
+
+== csv_genomecrawlPlus (genomecrawlPlus) ==
+  OK   genes identical
+  OK   windows identical
+  OK   regions identical
+  OK   same number of plots
+  OK   plot data # 1 (all layers)
+  OK   plot data # 2 (all layers)
+  OK   plot data # 3 (all layers)
+  OK   same set of output files
+  OK   file gene_level_results.tsv
+  OK   file genome_crawl_plots.pdf
+  OK   file significant_regions.tsv
+  OK   file window_results.tsv
+  => PARITY
+
+== fc_genomecrawlPlus (genomecrawlPlus) ==
+  OK   genes identical
+  OK   windows identical
+  OK   regions identical
+  OK   same number of plots
+  OK   plot data # 1 (all layers)
+  OK   same set of output files
+  OK   file gene_level_results.tsv
+  OK   file genome_crawl_plots.pdf
+  OK   file significant_regions.tsv
+  OK   file window_results.tsv
+  => PARITY
+
+== grid0_genomecrawlPlus (genomecrawlPlus) ==
+  OK   genes identical
+  OK   windows identical
+  OK   regions identical
+  OK   same number of plots
+  OK   plot data # 1 (all layers)
+  OK   plot data # 2 (all layers)
+  OK   plot data # 3 (all layers)
+  OK   same set of output files
+  OK   file gene_level_results.tsv
+  OK   file genome_crawl_plots.pdf
+  OK   file significant_regions.tsv
+  OK   file window_results.tsv
+  => PARITY
+
+== three groups (genomecrawlBasic) ==
+  orig exit 1: Error in vapply(p, as.character, "") : values must be length 1,
+  pkg  exit 1: Error in vapply(p, as.character, "") : values must be length 1,
+  OK   file gene_level_results.tsv
+  OK   file window_results.tsv
+  OK   file significant_regions.tsv
+  Tested contrasts: A_vs_B, A_vs_C, B_vs_C
+  Tested contrasts: A_vs_B, A_vs_C, B_vs_C
+
+== ref_main (genomecrawlPlus) ==
+  OK   comparisons identical
+  OK   regions identical
+  OK   arms identical
+  OK   scores identical
+  OK   score_z identical
+  OK   calls identical
+  OK   call_summary identical
+  OK   sens identical
+  OK   profiles identical
+  OK   same number of plots
+  OK   plot data s1 (all layers)
+  OK   plot data s2 (all layers)
+  OK   plot data zoom (all layers)
+  OK   plot data a1 (all layers)
+  OK   plot data a2 (all layers)
+  OK   same set of output files
+  OK   file arm_score_calls_summary.csv
+  OK   file arm_scores_per_sample.csv
+  OK   file arms_Reference.csv
+  OK   file genes_Reference_vs_Normal.csv
+  OK   file genes_Reference_vs_Primary.csv
+  OK   file genome_crawl_Reference_circos_samples.pdf
+  OK   file genome_crawl_Reference_circos_samples.png
+  OK   file genome_crawl_Reference_circos.pdf
+  OK   file genome_crawl_Reference_circos.png
+  OK   file genome_crawl_Reference_summary.pdf
+  OK   file genome_crawl_Reference_summary.png
+  OK   file genome_crawl_Reference_tracks.pdf
+  OK   file per_sample_SG.rds
+  OK   file regions_Reference.csv
+  OK   file report/genome_crawl_fig1_genome.pdf
+  OK   file report/genome_crawl_fig1_genome.png
+  OK   file report/genome_crawl_fig2_chr1_11_16.pdf
+  OK   file report/genome_crawl_fig2_chr1_11_16.png
+  OK   file report/genome_crawl_fig4_circos.pdf
+  OK   file report/genome_crawl_fig4_circos.png
+  OK   file report/genome_crawl_fig5_circos_samples.pdf
+  OK   file report/genome_crawl_fig5_circos_samples.png
+  OK   file sensitivity.csv
+  OK   file windows_Reference_vs_Normal.csv
+  OK   file windows_Reference_vs_Primary.csv
+  => PARITY
+
+== ref_variant (genomecrawlPlus) ==
+  OK   comparisons identical
+  OK   regions identical
+  OK   arms identical
+  OK   scores identical
+  OK   score_z identical
+  OK   calls identical
+  OK   call_summary identical
+  OK   sens identical
+  OK   profiles identical
+  OK   same number of plots
+  OK   plot data s1 (all layers)
+  OK   plot data s2 (all layers)
+  OK   plot data zoom (all layers)
+  OK   plot data a1 (all layers)
+  OK   plot data a2 (all layers)
+  OK   same set of output files
+  OK   file arm_score_calls_summary.csv
+  OK   file arm_scores_per_sample.csv
+  OK   file arms_Reference.csv
+  OK   file genes_Reference_vs_Primary.csv
+  OK   file genome_crawl_Reference_circos_samples.pdf
+  OK   file genome_crawl_Reference_circos_samples.png
+  OK   file genome_crawl_Reference_circos.pdf
+  OK   file genome_crawl_Reference_circos.png
+  OK   file genome_crawl_Reference_summary.pdf
+  OK   file genome_crawl_Reference_summary.png
+  OK   file genome_crawl_Reference_tracks.pdf
+  OK   file per_sample_SG.rds
+  OK   file regions_Reference.csv
+  OK   file report/genome_crawl_fig1_genome.pdf
+  OK   file report/genome_crawl_fig1_genome.png
+  OK   file report/genome_crawl_fig2_chr1_11_16.pdf
+  OK   file report/genome_crawl_fig2_chr1_11_16.png
+  OK   file report/genome_crawl_fig4_circos.pdf
+  OK   file report/genome_crawl_fig4_circos.png
+  OK   file report/genome_crawl_fig5_circos_samples.pdf
+  OK   file report/genome_crawl_fig5_circos_samples.png
+  OK   file windows_Reference_vs_Primary.csv
+  => PARITY
+
+Failures: 0

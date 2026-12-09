@@ -1,0 +1,32 @@
+# genome_crawl_edgeR.R: removed lines 57-85:
+#   graphics.off()
+#   rm(list = ls())
+#   set.seed(300510)
+#   #
+#   
+#   load.libs <- c("ArrayExpress","arrayQualityMetrics", "Biobase","biomaRt","BSgenome.Hsapiens.UCSC.hg19","clusterProfiler", "chipseq","calibrate",
+#                  "data.table","DEP",  "DESeq2","devtools","DOSE","dplyr", "edgeR","ELMER","EnhancedVolcano","enrichplot","gdata","genefilter","geneplotter",
+#                  "GenomicAlignments","GenomicRanges","GEOquery","ggplot2","ggpubr","Glimma","GO.db","gplots","GSEABase", "Gviz","here","hugene10sttranscriptcluster.db",
+#                  "Homo.sapiens","IRanges","lattice","limma","Matrix", "matrixStats","MEDIPS","MASS","Mus.musculus","oligo","oligoClasses","openxlsx","org.Dm.eg.db","org.Dr.eg.db",
+#                  "org.Hs.eg.db", "org.Mm.eg.db","org.Rn.eg.db", "patchwork","pathview","pd.hugene.1.0.st.v1","pheatmap","RCy3","RColorBrewer","ReactomePA", "rtracklayer",
+#                  "rWikiPathways","TCGAbiolinks","tidyr","tidyverse","topGO", "TxDb.Dmelanogaster.UCSC.dm6.ensGene","TxDb.Drerio.UCSC.danRer10.refGene","SCINA",
+#                  "Seurat","sleepwalk","stringr","SummarizedExperiment", "survival","patchwork","SingleCellExperiment","Homo.sapiens")
+#   #
+#   options(install.packages.check.source = "no")
+#   options(install.packages.compile.from.source = "never")
+#   if (!require("pacman")) install.packages("pacman"); library(pacman)
+#   p_load(load.libs, update = FALSE, character.only = TRUE)
+#   status <- sapply(load.libs,require,character.only = TRUE)
+#   if(all(status)){
+#     print("SUCCESS: You have successfully installed and loaded all required libraries.")
+#   } else{
+#     cat("ERROR: One or more libraries failed to install correctly. Check the following list for FALSE cases and try again...\n\n")
+#     status
+#   }
+#   #
+#   
+#   theme_set(theme_bw(base_size = 14))
+#   cat("\014")
+#   here::set_here() #This will display your current directory from which you can do what you want
+# added in their place:
+#   suppressPackageStartupMessages({library(edgeR); library(limma); library(Matrix)})

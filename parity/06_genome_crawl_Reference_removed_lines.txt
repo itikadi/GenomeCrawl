@@ -1,0 +1,21 @@
+# 06_genome_crawl_Reference.R: removed lines 93-100:
+#   rm(list = ls())
+#   graphics.off()
+#   set.seed(1)
+#   #
+#   source(here::here("R", "setup.R"))
+#   load_packages(c("limma", "ggplot2", "patchwork", "scales", "circlize", "ComplexHeatmap"))
+#   #
+#   cat("\014")
+# added in their place:
+#   suppressPackageStartupMessages({library(edgeR); library(limma); library(ggplot2); library(patchwork)
+#     library(scales); library(circlize); library(ComplexHeatmap); library(GenomicRanges); library(Matrix)})
+#   parse_args <- function(params, args = commandArgs(trailingOnly = TRUE)) {
+#     for (a in args) {
+#       kv <- regmatches(a, regexpr("=", a), invert = TRUE)[[1]]
+#       if (length(kv) != 2 || !kv[1] %in% names(params)) stop("Unrecognised argument: ", a)
+#       old <- params[[kv[1]]]
+#       params[[kv[1]]] <- if (is.logical(old)) as.logical(kv[2]) else if (is.numeric(old)) as.numeric(kv[2]) else kv[2]
+#     }
+#     params
+#   }
