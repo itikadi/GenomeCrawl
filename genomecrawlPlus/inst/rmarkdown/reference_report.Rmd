@@ -1,0 +1,169 @@
+---
+title: "`r report_title`"
+date: "`r format(Sys.time(), '%Y-%m-%d %H:%M')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    self_contained: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 11)
+suppressPackageStartupMessages(library(pkg, character.only = TRUE))
+p      <- result$params
+groups <- result$groups
+ref    <- p$reference
+reg    <- result$regions
+mb     <- function(x) sprintf("%.1f", x / 1e6)
+if (is.null(scores)) scores <- suppressMessages(arm_scores(result))
+
+# colours: one per group, the reference in pink as in the package's plots
+pal <- c("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#8e5bd0", "#c0392b", "#16a085", "#7f8c8d")
+group_colours <- stats::setNames(rep_len(pal, length(groups)), groups)
+
+# chromosomes for the close-up: those with the most regions
+zoom_chr <- if (nrow(reg)) names(sort(table(as.character(reg$chr)), decreasing = TRUE)) else character()
+zoom_chr <- utils::head(unique(c(zoom_chr, intersect(c("chr1", "chr11", "chr16"), result$chr_levels))), 3)
+
+# arms for the score plot: those where most samples fall outside the reference range
+cs <- scores$call_summary
+cs <- cs[cs$sample_type != ref, ]
+arm_rank <- tapply(cs$pct_high + cs$pct_low, cs$arm, max)
+score_arms <- utils::head(names(sort(arm_rank, decreasing = TRUE)), 6)
+```
+
+## Summary
+
+Each group is compared with the reference group **`r ref`**: a positive log2
+fold change means higher in the group than in `r ref`. A window is
+significant when its fry FDR is below `r p$fdr_cutoff`, its smoothed log2
+fold change is at least `r p$min_abs_sg_lfc` in size and both agree in
+direction.
+
+```{r}
+s <- do.call(rbind, lapply(groups, function(g) {
+  cmp <- result$comparisons[[g]]
+  w <- cmp$windows
+  data.frame(comparison = paste(g, "vs", ref),
+             samples = sum(result$sample_type == g),
+             genes_tested = nrow(cmp$genes),
+             genes_adjP = sum(cmp$genes$adj.P.Val < p$fdr_cutoff),
+             windows = nrow(w),
+             significant_up = sum(w$significant & w$direction == "Up"),
+             significant_down = sum(w$significant & w$direction == "Down"),
+             regions = if (is.null(cmp$regions)) 0L else nrow(cmp$regions))
+}))
+knitr::kable(s, col.names = c("comparison", "samples", "genes tested",
+                              sprintf("genes adj.P < %g", p$fdr_cutoff), "windows",
+                              "significant up", "significant down", "regions"))
+```
+
+Reference samples: `r sum(result$sample_type == ref)`.
+
+## Regions
+
+```{r}
+if (nrow(reg)) {
+  r <- reg
+  r$size_Mb <- mb(r$end - r$start)
+  r$start <- mb(r$start); r$end <- mb(r$end)
+  r$min_fry_FDR <- signif(r$min_fry_FDR, 3)
+  r$peak_sg_logFC <- round(r$peak_sg_logFC, 3)
+  r$top_genes <- gsub(",", ", ", r$top_genes)
+  knitr::kable(cbind(region = seq_len(nrow(r)),
+                     r[, c("comparison", "chr", "start", "end", "size_Mb", "arms", "direction",
+                           "n_genes", "min_fry_FDR", "peak_sg_logFC", "top_genes")]),
+               col.names = c("#", "comparison", "chr", "start (Mb)", "end (Mb)", "size (Mb)",
+                             "arms", "direction", "genes", "min fry FDR", "peak SG log2FC",
+                             "top genes"),
+               row.names = FALSE)
+} else {
+  cat("No significant regions.")
+}
+```
+
+## Chromosome arms
+
+Arms with fry FDR < `r p$fdr_cutoff` in at least one comparison:
+
+```{r}
+a <- result$arms
+sig_arms <- unique(a$arm[a$fry_FDR < p$fdr_cutoff])
+a <- a[a$arm %in% sig_arms, ]
+if (nrow(a)) {
+  a$weighted_logFC <- round(a$weighted_logFC, 3)
+  a$fry_FDR <- signif(a$fry_FDR, 3)
+  w <- stats::reshape(a[, c("group", "arm", "weighted_logFC")], idvar = "arm",
+                      timevar = "group", direction = "wide")
+  names(w) <- sub("^weighted_logFC[.]", "log2FC ", names(w))
+  knitr::kable(w, row.names = FALSE)
+} else {
+  cat("No arm reaches the FDR cut-off.")
+}
+```
+
+## Per-sample arm scores
+
+Percentage of samples above (High) or below (Low) the reference range
+(reference mean ± `r scores$score_sd` SD), for the arms where most samples
+fall outside it:
+
+```{r}
+cs2 <- scores$call_summary[scores$call_summary$arm %in% score_arms, ]
+cs2$pct <- sprintf("%.0f%% / %.0f%%", cs2$pct_high, cs2$pct_low)
+w <- stats::reshape(cs2[, c("sample_type", "arm", "pct")], idvar = "sample_type",
+                    timevar = "arm", direction = "wide")
+names(w) <- sub("^pct[.]", "", names(w))
+knitr::kable(w, row.names = FALSE, caption = "High / Low")
+```
+
+## Figures
+
+```{r}
+pl <- plot_crawl_reference(result, scores, group_colours = group_colours,
+                           zoom_chr = zoom_chr, score_arms = score_arms)
+```
+
+### Smoothed log2 fold change, all comparisons
+
+```{r, fig.height = 2 + 1.2 * length(groups)}
+print(pl$summary)
+```
+
+### Per comparison
+
+```{r, results = "asis", fig.height = 5}
+for (g in groups) {
+  cat("\n\n####", g, "vs", ref, "\n\n")
+  print(pl$tracks[[g]])
+}
+```
+
+### Close-up: `r paste(zoom_chr, collapse = ", ")`
+
+```{r, fig.height = 4}
+print(pl$zoom)
+```
+
+### Arm scores
+
+```{r, fig.height = 4.5}
+if (!is.null(pl$arm_scores)) print(pl$arm_scores)
+```
+
+Figure labels say "fetal kidney" for the reference group, as in the original
+study.
+
+## Settings
+
+```{r}
+knitr::kable(data.frame(setting = names(p),
+                        value = vapply(p, function(v) paste(format(v, scientific = FALSE), collapse = "; "), "")),
+             row.names = FALSE)
+```
+
+## About
+
+Genome crawl by Tobias K. Karakach. R package `r pkg` `r utils::packageVersion(pkg)`,
+R `r getRversion()`, limma `r utils::packageVersion("limma")`.
