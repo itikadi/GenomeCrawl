@@ -1,0 +1,107 @@
+---
+title: "`r report_title`"
+date: "`r format(Sys.time(), '%Y-%m-%d %H:%M')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    self_contained: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 11, fig.height = 3.6)
+suppressPackageStartupMessages(library(pkg, character.only = TRUE))
+p   <- result$params
+win <- result$windows
+reg <- result$regions
+gt  <- result$genes
+cmp <- p$contrast[1]
+num <- trimws(strsplit(cmp, " - ")[[1]][1])
+mb  <- function(x) sprintf("%.1f", x / 1e6)
+```
+
+## Summary
+
+**Comparison: `r cmp`.** A positive log2 fold change means higher in
+**`r num`**; "Up" regions are higher in `r num`.
+
+```{r}
+s <- data.frame(
+  what  = c("Genes tested (after expression filter)",
+            sprintf("Genes at FDR < %g", p$fdr_cutoff),
+            "Genes placed on chromosomes",
+            "Windows tested",
+            sprintf("Windows with SG FDR < %g", p$fdr_cutoff),
+            if (p$run_fry) sprintf("Windows with fry FDR < %g", p$fdr_cutoff),
+            if (p$run_aggregate) sprintf("Windows with meta-gene FDR < %g", p$fdr_cutoff),
+            sprintf("Merged regions (%s)", result$region_basis)),
+  value = c(nrow(gt), sum(gt$FDR < p$fdr_cutoff), sum(!is.na(gt$chr)), nrow(win),
+            sum(win$sg_FDR < p$fdr_cutoff),
+            if (p$run_fry) sum(win$fry_FDR < p$fdr_cutoff),
+            if (p$run_aggregate) sum(win$agg_FDR < p$fdr_cutoff),
+            nrow(reg)))
+knitr::kable(s, col.names = c("", ""))
+```
+
+## Regions
+
+```{r}
+if (nrow(reg)) {
+  r <- reg
+  r$size_Mb <- mb(r$end - r$start)
+  r$start <- mb(r$start); r$end <- mb(r$end)
+  r$min_FDR <- signif(r$min_FDR, 3)
+  r$peak_sg_logFC <- round(r$peak_sg_logFC, 3)
+  r$mean_gene_logFC <- round(r$mean_gene_logFC, 3)
+  knitr::kable(cbind(region = seq_len(nrow(r)),
+                     r[, c("chr", "start", "end", "size_Mb", "direction", "n_windows",
+                           "n_genes", "min_FDR", "peak_sg_logFC", "mean_gene_logFC")]),
+               col.names = c("#", "chr", "start (Mb)", "end (Mb)", "size (Mb)", "direction",
+                             "windows", "genes", "min FDR", "peak SG log2FC", "mean gene log2FC"),
+               row.names = FALSE)
+} else {
+  cat("No significant regions.")
+}
+```
+
+`min FDR` is the smallest window FDR in the region (`r result$region_basis`
+test). `peak SG log2FC` is the largest smoothed fold change in the region.
+
+## Tracks
+
+```{r, results = "asis"}
+for (pl in plot_crawl(result)) print(pl)
+```
+
+## Genes in the strongest regions
+
+```{r, results = "asis"}
+if (nrow(reg)) {
+  top <- utils::head(order(reg$min_FDR, -abs(reg$peak_sg_logFC)), 5)
+  for (i in top) {
+    g <- region_genes(result, i)
+    cat(sprintf("\n\n### Region %d: %s %s-%s Mb, %s\n\n", i, reg$chr[i], mb(reg$start[i]),
+                mb(reg$end[i]), reg$direction[i]))
+    cat(sprintf("%d genes; the 10 with the largest |log2FC|:\n\n", nrow(g)))
+    g <- utils::head(g[order(-abs(g$logFC)), ], 10)
+    g$logFC <- round(g$logFC, 3); g$FDR <- signif(g$FDR, 3)
+    g$position_Mb <- mb((g$start + g$end) / 2)
+    print(knitr::kable(g[, c("gene_id", "position_Mb", "logFC", "FDR")], row.names = FALSE))
+  }
+}
+```
+
+## Settings
+
+```{r}
+knitr::kable(data.frame(setting = names(p),
+                        value = vapply(p, function(v) paste(format(v, scientific = FALSE), collapse = "; "), "")),
+             row.names = FALSE)
+```
+
+## About
+
+Genome crawl by Tobias K. Karakach. R package `r pkg` `r utils::packageVersion(pkg)`,
+R `r getRversion()`, edgeR `r utils::packageVersion("edgeR")`,
+limma `r utils::packageVersion("limma")`.
