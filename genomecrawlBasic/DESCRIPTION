@@ -1,0 +1,41 @@
+Package: genomecrawlBasic
+Type: Package
+Title: Genome Crawl for Positional Differential Expression with 'edgeR'
+Version: 0.1.0
+Authors@R: c(
+    person("Tobias K.", "Karakach", role = c("aut", "cph"),
+           comment = c(affiliation = "Professor, Department of Pharmacology, Dalhousie University, Halifax, NS, Canada; developed the genome crawl: genome_crawl_edgeR.R")),
+    person("Shivam", "Shah", email = "shivam7137@gmail.com", role = "cre"))
+Description: Finds regional shifts in gene expression along the genome, such as
+    those produced by copy-number changes, in bulk RNA-seq counts. A window
+    slides along each chromosome; in each window a Savitzky-Golay local
+    polynomial smooths gene log2 fold changes against position, the window's
+    genes are tested as a set with 'fry', and the summed counts are tested as
+    one meta-gene with 'edgeR'. Significant windows are merged into regions.
+    The package is the script genome_crawl_edgeR.R from
+    Tobias K. Karakach (github.com/itikadi/WilmTumorBenchmark), without changes to its
+    computations.
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    edgeR (>= 4.0),
+    limma,
+    Matrix,
+    ggplot2,
+    grid,
+    grDevices,
+    methods,
+    stats,
+    utils
+Suggests:
+    SummarizedExperiment,
+    rtracklayer,
+    GenomicRanges,
+    BiocGenerics,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3
