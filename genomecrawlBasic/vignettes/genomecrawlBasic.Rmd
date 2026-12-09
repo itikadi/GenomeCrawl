@@ -1,0 +1,54 @@
+---
+title: "Genome crawl on simulated data"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Genome crawl on simulated data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9, fig.height = 3.5)
+```
+
+The genome crawl looks for runs of neighbouring genes whose expression shifts
+together, as a copy-number gain or loss would cause. This vignette runs it on
+the simulated data of the original script: about 12,000 genes on six
+chromosomes, three samples in group A and three in group B, with two planted
+regional effects in group B (chr3 60-75 Mb up, chr5 100-110 Mb down).
+
+```{r}
+library(genomecrawlBasic)
+demo <- simulate_crawl_data()
+str(demo, max.level = 1)
+```
+
+```{r}
+res <- genome_crawl(demo$counts, demo$samples, demo$annot,
+                    chrom_sizes = demo$chrom_sizes,
+                    design_formula = "~ 0 + group")
+res
+```
+
+Both planted regions are found. The log2 fold change is the first design
+column minus the second (A - B), so the chr3 gain in group B appears as a
+"Down" region and the chr5 loss as "Up". To read B - A instead, set the factor
+levels of `group` to `c("B", "A")`.
+
+Each window carries the smoothed fold change and the tests:
+
+```{r}
+head(res$windows[, c("window_id", "n_genes", "sg_logFC", "sg_FDR", "fry_Direction",
+                     "fry_FDR", "agg_logFC", "agg_FDR")])
+```
+
+The tracks:
+
+```{r}
+plots <- plot_crawl(res)
+plots[[1]]
+plots[[2]]
+```
+
+`write_crawl(res, "crawl_results")` writes the script's TSV files, run
+information and PDF.

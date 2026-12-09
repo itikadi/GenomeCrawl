@@ -1,0 +1,255 @@
+---
+title: "genomecrawlBasic user guide"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{User guide}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3)
+library(genomecrawlBasic)
+```
+
+This guide takes you from your own RNA-seq counts to a list of genomic
+regions whose expression shifts between two groups. Open it any time with
+`crawl_guide()`.
+
+The genome crawl was developed by Tobias K. Karakach, PhD,
+Professor in the Department of Pharmacology, Dalhousie University.
+
+## What the crawl does
+
+A copy-number gain or loss, or a cluster of co-regulated genes, shifts the
+expression of many neighbouring genes by a small amount. One gene at a time
+these shifts are easy to miss; pooled along the genome they show. The crawl
+slides a window (10 Mb by default) along each chromosome and, in each
+window:
+
+1. smooths the genes' log2 fold changes against position with a
+   Savitzky-Golay (SG) local polynomial, giving a smoothed fold change and
+   slope at the window centre;
+2. tests the window's genes together as a gene set with `fry`;
+3. tests the window's summed counts as one "meta-gene" with edgeR.
+
+Neighbouring significant windows in the same direction are merged into
+regions.
+
+## The workflow at a glance
+
+```{r, eval = FALSE}
+library(genomecrawlBasic)
+
+inp <- read_crawl_inputs("counts.tsv", "samples.tsv", annotation_file = "genes.tsv")
+inp$samples <- set_comparison(inp$samples, "condition", numerator = "Tumour",
+                              denominator = "Normal")
+check_crawl_inputs(inp$counts, inp$samples, inp$annotation,
+                   design_formula = "~ 0 + condition")
+
+res <- genome_crawl(inp$counts, inp$samples, inp$annotation,
+                    chrom_sizes = inp$chrom_sizes, design_formula = "~ 0 + condition")
+res                                   # summary and regions
+crawl_report(res, "crawl_report.html") # everything in one HTML page
+write_crawl(res, "crawl_results")      # tables and PDF
+```
+
+The rest of this guide goes through each step.
+
+## Step 1: your input
+
+The crawl needs three things.
+
+**Counts**: raw (not normalized) counts, genes in rows, samples in columns,
+gene IDs in the first column of the file. featureCounts output works as it
+is.
+
+**Sample sheet**: one row per sample, a `sample` column matching the count
+column names, and a column with the groups.
+
+**Gene coordinates**: `gene_id`, `chr`, `start`, `end` for each gene, from
+the same genome build as the counts. Column names such as `seqnames`,
+`chromosome_name`, `start_position` and `end_position` (Ensembl BioMart) are
+recognized. A GTF file, or the coordinates in featureCounts output, also
+work. Ensembl version suffixes (`ENSG...15` vs `ENSG...`) are ignored when
+matching.
+
+To see the formats, write example files and open them:
+
+```{r}
+files <- write_example_inputs(file.path(tempdir(), "crawl_example"))
+read.delim(files[["counts"]], nrows = 3)
+read.delim(files[["samples"]])
+read.delim(files[["genes"]], nrows = 3)
+```
+
+Read your own files with `read_crawl_inputs()`:
+
+```{r}
+inp <- read_crawl_inputs(files[["counts"]], files[["samples"]],
+                         annotation_file = files[["genes"]],
+                         chrom_sizes_file = files[["chrom_sizes"]])
+names(inp)
+```
+
+Files ending in `.csv` are read as comma-separated, anything else as
+tab-separated.
+
+If your data are already in R as an edgeR `DGEList` or a
+`SummarizedExperiment` / DESeq2 `DESeqDataSet`, take the inputs from it:
+
+```{r}
+y <- edgeR::DGEList(inp$counts, genes = inp$annotation,
+                    samples = data.frame(group = inp$samples$group))
+inp2 <- crawl_inputs_from(y)
+str(inp2, max.level = 1)
+```
+
+## Step 2: choose the comparison
+
+The crawl compares two groups and reports the log2 fold change of the
+**first design column minus the second**. With a design such as
+`~ 0 + group`, the design columns follow the factor levels of `group`, so
+put the group of interest first:
+
+```{r}
+inp$samples <- set_comparison(inp$samples, "group", numerator = "B", denominator = "A")
+```
+
+Positive log2 fold changes, and "Up" regions, are now higher in B. Write the
+design without an intercept (`~ 0 + group`), so that each design column is
+one group.
+
+## Step 3: check the inputs
+
+`check_crawl_inputs()` runs the crawl's matching steps without fitting
+anything, so it takes seconds. It tells you which samples, genes and
+chromosomes will be used, which comparison will be tested, and anything that
+would stop the run:
+
+```{r}
+check_crawl_inputs(inp$counts, inp$samples, inp$annotation,
+                   chrom_sizes = inp$chrom_sizes, design_formula = "~ 0 + group")
+```
+
+Here is what it says when the gene coordinates use chromosome names that the
+crawl does not keep:
+
+```{r}
+bad <- inp$annotation
+bad$chr <- sub("chr", "NC_0000", bad$chr)
+check_crawl_inputs(inp$counts, inp$samples, bad, design_formula = "~ 0 + group")
+```
+
+## Step 4: run
+
+```{r}
+res <- genome_crawl(inp$counts, inp$samples, inp$annotation,
+                    chrom_sizes = inp$chrom_sizes, design_formula = "~ 0 + group")
+```
+
+The messages show the design columns, the comparison, how many genes were
+tested and placed, and how many windows were built.
+
+## Step 5: look at the results
+
+Printing the result gives the summary and the regions:
+
+```{r}
+res
+```
+
+The planted regions of the example data are found: chr3 is higher in B,
+chr5 lower.
+
+The tracks:
+
+```{r, fig.height = 3.5}
+plot_crawl(res)[[1]]
+```
+
+The genes inside a region, with their own results:
+
+```{r}
+head(region_genes(res, 4))
+```
+
+`region_genes()` also takes any region of interest as a data frame with
+`chr`, `start` and `end`.
+
+**An HTML report** with the summary, the regions, the plots, the top genes of
+the strongest regions and the settings:
+
+```{r, eval = FALSE}
+crawl_report(res, "crawl_report.html")
+```
+
+**Files**: `write_crawl(res, "crawl_results")` writes
+`gene_level_results.tsv`, `window_results.tsv`, `significant_regions.tsv`,
+`run_info.txt` and `genome_crawl_plots.pdf`.
+
+## Reading the results
+
+| Table | What it holds |
+|---|---|
+| `res$genes` | edgeR quasi-likelihood results per gene (`logFC`, `logCPM`, `F`, `PValue`, `FDR`), `SE_logFC`, coordinates, and `sg_logFC_at_gene` (the smoothed curve at the gene) |
+| `res$windows` | per window: position, `n_genes`; SG: `sg_logFC`, `sg_SE`, `sg_slope_per_Mb`, `sg_PValue`, `sg_FDR`; fry: `fry_Direction`, `fry_PValue`, `fry_FDR`; meta-gene: `agg_logFC`, `agg_PValue`, `agg_FDR`; counts of DE genes |
+| `res$regions` | merged regions: `chr`, `start`, `end`, `direction`, `n_windows`, `n_genes`, `min_FDR`, `peak_sg_logFC`, `mean_gene_logFC` |
+
+How to read them:
+
+- **fry is the inferential test**: it tests the window's genes as a set and
+  allows for correlation between neighbouring genes. The SG p-value treats
+  genes as independent (apart from a dispersion factor); use it to screen and
+  to see the shape of the curve.
+- **`sg_logFC`** is the size of the regional shift at the window centre. A
+  one-copy gain (3 copies against 2) in every sample of a group gives at most
+  about +0.58 log2; less when only some samples carry it.
+- **The meta-gene test** sums the window's counts, so highly expressed genes
+  dominate it. Read it next to fry and SG.
+- **Region ends** are approximate, to within about half a window.
+- A region can reflect copy number, cell-type composition or a co-regulated
+  gene cluster; the gene list of the region helps tell these apart.
+
+## Choosing the settings
+
+`crawl_parameters()` lists every setting with its default, what it does and
+when to change it:
+
+```{r}
+knitr::kable(crawl_parameters())
+```
+
+## From the command line
+
+`crawl_scripts()` prints the paths of the command-line scripts. `check_inputs.R`
+checks input files; `genome_crawl.R` runs the crawl and writes its files.
+Both take settings as `key=value`:
+
+```sh
+Rscript check_inputs.R counts_file=counts.tsv sample_sheet=samples.tsv \
+    annotation_file=genes.tsv design_formula="~ 0 + condition"
+Rscript genome_crawl.R counts_file=counts.tsv sample_sheet=samples.tsv \
+    annotation_file=genes.tsv design_formula="~ 0 + condition" outdir=crawl_results
+```
+
+On the command line the groups are compared in alphabetical order (first
+minus second); rename them in the sample sheet to choose the order (e.g.
+`1_Tumour`, `2_Normal`).
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| `Samples not found in counts` | The sample sheet's `sample` column (or `sample_col`) must match the count column names. |
+| `No genes could be matched to annotation / chrom_regex` | Gene IDs differ between counts and coordinates (e.g. symbols against Ensembl IDs), or chromosome names do not match `chrom_regex`. `check_crawl_inputs()` shows which. |
+| `annotation_file needs gene_id, chr, start, end columns` | Rename the coordinate columns. |
+| `gtf_file requires the rtracklayer package` | `BiocManager::install("rtracklayer")` |
+| `values must be length 1` from `write_crawl()` | More than two groups: run the crawl on two groups at a time. |
+| Very few windows | Lower `min_genes` or widen `window_size`. |
+
+## Credit
+
+The genome crawl was developed by Tobias K. Karakach, PhD (Department of
+Pharmacology, Dalhousie University).
+Cite with `citation("genomecrawlBasic")`.
