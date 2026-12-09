@@ -1,0 +1,15 @@
+"variant","group","r_SG","sig_windows","regions","jaccard_up","jaccard_down","frac_1q_up"
+"main run","Primary",1,1,1,1,NA,0
+"main run","Normal",1,14,1,1,NA,0
+"5 Mb window","Primary",0.780661993978031,0,0,0,NA,0
+"5 Mb window","Normal",0.62857472372294,4,1,0.344827586206897,NA,0
+"20 Mb window","Primary",0.888334116522221,0,0,0,NA,0
+"20 Mb window","Normal",0.820336046575076,15,1,0.707317073170732,NA,0
+"degree 0 (moving mean)","Primary",0.88832531003731,0,0,0,NA,0
+"degree 0 (moving mean)","Normal",0.794282377011504,17,1,0.875,NA,0
+"degree 3","Primary",0.97636436888255,1,1,1,NA,0
+"degree 3","Normal",0.951454658671987,14,1,1,NA,0
+"tricube kernel","Primary",0.967452383051815,1,1,1,NA,0
+"tricube kernel","Normal",0.931565249879584,17,1,0.966666666666667,NA,0
+"gene-centred windows","Primary",0.990893422416151,0,0,0,NA,0
+"gene-centred windows","Normal",0.979395118054702,25,1,0.955652745828798,NA,0

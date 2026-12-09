@@ -1,0 +1,3 @@
+"comparison","chr","start","end","arms","direction","n_windows","n_genes","min_fry_FDR","peak_sg_logFC","mean_gene_logFC","top_genes"
+"Primary vs Reference","chr12",7.3e+07,8.3e+07,"12q","Up",1,10,0.0485497996410713,0.32976061079851,0.212051066419287,"SYM1587,SYM1584,SYM1591,SYM1586,SYM1588"
+"Normal vs Reference","chr7",3.7e+07,6.6e+07,"7p,7q","Up",14,41,0.000204229264147989,0.309782127740576,0.235351717475231,"SYM0951,SYM0967,SYM0943,SYM0937,SYM0977"
