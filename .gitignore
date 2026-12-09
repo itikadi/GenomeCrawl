@@ -1,0 +1,6 @@
+docker/build.log
+parity/last_run/
+.Rproj.user/
+*.Rcheck/
+*.tar.gz
+.Rhistory

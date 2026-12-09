@@ -1,0 +1,47 @@
+Package: genomecrawlPlus
+Type: Package
+Title: Genome Crawl with 'edgeR', Plus a Reference-Group Crawl, Arm Tests and Arm Scores
+Version: 0.1.0
+Authors@R: c(
+    person("Tobias K.", "Karakach", role = c("aut", "cph"),
+           comment = c(affiliation = "Professor, Department of Pharmacology, Dalhousie University, Halifax, NS, Canada; developed the genome crawl: genome_crawl_edgeR.R and 06_genome_crawl_Reference.R")),
+    person("Shivam", "Shah", email = "shivam7137@gmail.com", role = "cre"))
+Description: Finds regional shifts in gene expression along the genome, such as
+    those produced by copy-number changes. Contains everything in
+    'genomecrawlBasic' (the count-based crawl with 'edgeR'), plus a second
+    entry point for normalized log-scale expression: each group is crawled
+    against a reference group with 'limma', with a significance rule that
+    combines 'fry' and the smoothed fold change, chromosome-arm tests,
+    per-sample arm scores and calls, sensitivity reruns, and circos views.
+    The code is the scripts genome_crawl_edgeR.R and
+    06_genome_crawl_Reference.R from Tobias K. Karakach (github.com/itikadi/WilmTumorBenchmark),
+    without changes to their computations.
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    edgeR (>= 4.0),
+    limma,
+    Matrix,
+    ggplot2,
+    patchwork,
+    GenomicRanges,
+    IRanges,
+    grid,
+    graphics,
+    grDevices,
+    methods,
+    stats,
+    utils
+Suggests:
+    SummarizedExperiment,
+    circlize,
+    ComplexHeatmap,
+    rtracklayer,
+    BiocGenerics,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3

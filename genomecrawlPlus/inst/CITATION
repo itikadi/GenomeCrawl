@@ -1,0 +1,12 @@
+bibentry(
+  bibtype = "Manual",
+  title   = "genomecrawlPlus: Genome Crawl with edgeR, Plus a Reference-Group Crawl, Arm Tests and Arm Scores",
+  author  = person("Tobias K.", "Karakach"),
+  year    = "2026",
+  note    = "R package version 0.1.0. The genome crawl is by Tobias K. Karakach, PhD, Department of Pharmacology, Dalhousie University (the scripts genome_crawl_edgeR.R and 06_genome_crawl_Reference.R, github.com/itikadi/WilmTumorBenchmark).",
+  url     = "https://github.com/itikadi/GenomeCrawl",
+  textVersion = paste(
+    "Karakach T (2026). genomecrawlPlus: Genome Crawl with edgeR, Plus a Reference-Group Crawl, Arm Tests and Arm Scores.",
+    "R package version 0.1.0.",
+    "https://github.com/itikadi/GenomeCrawl")
+)

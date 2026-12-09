@@ -35,7 +35,7 @@ BiocManager::install(c("edgeR", "limma"))
 # from a local copy of this repository
 install.packages("genomecrawlBasic", repos = NULL, type = "source")
 # or from GitHub (private repository: needs a GITHUB_PAT with access)
-remotes::install_github("Shivam7137/genomecrawl", subdir = "genomecrawlBasic")
+remotes::install_github("itikadi/GenomeCrawl", subdir = "genomecrawlBasic")
 ```
 
 GTF input also needs `BiocManager::install("rtracklayer")`.

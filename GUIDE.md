@@ -64,8 +64,8 @@ and a GitHub token in the `GITHUB_PAT` environment variable:
 
 ```r
 install.packages("remotes")
-remotes::install_github("Shivam7137/genomecrawl", subdir = "genomecrawlBasic")
-remotes::install_github("Shivam7137/genomecrawl", subdir = "genomecrawlPlus")
+remotes::install_github("itikadi/GenomeCrawl", subdir = "genomecrawlBasic")
+remotes::install_github("itikadi/GenomeCrawl", subdir = "genomecrawlPlus")
 ```
 
 Check it worked: `library(genomecrawlBasic); ?genome_crawl`.
